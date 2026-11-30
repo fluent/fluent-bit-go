@@ -1,0 +1,15 @@
+service:
+  daemon: false
+  flush: 1
+  log_level: info
+
+pipeline:
+  inputs:
+    - name: dummy
+      tag: test
+      dummy: '{"message":"hello from gstdout"}'
+
+  outputs:
+    - name: gstdout
+      match: "*"
+      id: 1
