@@ -1,0 +1,15 @@
+service:
+  daemon: false
+  flush: 1
+  log_level: info
+
+pipeline:
+  inputs:
+    - name: dummy
+      tag: test
+      samples: 3
+
+  outputs:
+    - name: out_basic
+      match: "*"
+      param: hello_world

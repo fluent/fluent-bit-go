@@ -1,0 +1,21 @@
+service:
+  daemon: false
+  flush: 1
+  log_level: info
+
+pipeline:
+  inputs:
+    - name: dummy
+      tag: cpu
+      samples: 3
+    - name: dummy
+      tag: app
+      samples: 3
+
+  outputs:
+    - name: out_multiinstance
+      match: "cpu"
+      id: "cpu_instance"
+    - name: out_multiinstance
+      match: "app"
+      id: "app_instance"

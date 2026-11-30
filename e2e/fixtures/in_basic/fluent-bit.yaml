@@ -1,0 +1,13 @@
+service:
+  daemon: false
+  flush: 1
+  log_level: info
+
+pipeline:
+  inputs:
+    - name: in_basic
+      tag: test
+
+  outputs:
+    - name: stdout
+      match: "*"
