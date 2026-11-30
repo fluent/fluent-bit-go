@@ -4,6 +4,7 @@ import (
 	"C"
 	"fmt"
 	"log"
+	"strconv"
 	"time"
 	"unsafe"
 
@@ -13,16 +14,32 @@ import (
 //export FLBPluginRegister
 func FLBPluginRegister(def unsafe.Pointer) int {
 	log.Printf("[multiinstance] Register called")
-	return output.FLBPluginRegisterWithOptions(def, output.WithName("multiinstance"), output.WithDescription("Testing multiple instances."))
+	var pluginConfigSchema = []output.ConfigMap{
+		{
+			Type:     output.FLB_CONFIG_MAP_INT,
+			Name:     "id",
+			DefValue: "0",
+			Desc:     "Example configuration field.",
+		},
+	}
+	return output.FLBPluginRegisterWithOptions(
+		def,
+		output.WithName("multiinstance"),
+		output.WithDescription("Testing multiple instances."),
+		output.WithConfigMap(pluginConfigSchema),
+	)
 }
 
 //export FLBPluginInit
 func FLBPluginInit(plugin unsafe.Pointer) int {
-	id := output.FLBPluginConfigKey(plugin, "id")
-	log.Printf("[multiinstance] id = %q", id)
+	// Example to retrieve an optional configuration parameter.
+	id, err := strconv.Atoi(output.FLBPluginConfigKey(plugin, "id"))
+	if err != nil {
+		return output.FLB_ERROR
+	}
+	log.Printf("[multiinstance] id = %d", id)
 	// Set the context to point to any Go variable
 	output.FLBPluginSetContext(plugin, id)
-
 	return output.FLB_OK
 }
 
@@ -34,14 +51,17 @@ func FLBPluginFlush(data unsafe.Pointer, length C.int, tag *C.char) int {
 
 //export FLBPluginFlushCtx
 func FLBPluginFlushCtx(ctx, data unsafe.Pointer, length C.int, tag *C.char) int {
-	// Type assert context back into the original type for the Go variable
-	id := output.FLBPluginGetContext(ctx).(string)
-	log.Printf("[multiinstance] Flush called for id: %s", id)
+	// Type assert context back into the original type for the Go variable.
+	id := output.FLBPluginGetContext(ctx).(int)
+	log.Printf("[multiinstance] Flush called for id: %d", id)
 
+	// Create msgpack decoder.
 	dec := output.NewDecoder(data, int(length))
 
+	// Iterate records, decode it and then print it.
 	count := 0
 	for {
+		// Decode the msgpack record.
 		ret, ts, record := output.GetRecord(dec)
 		if ret != 0 {
 			break
@@ -59,8 +79,12 @@ func FLBPluginFlushCtx(ctx, data unsafe.Pointer, length C.int, tag *C.char) int 
 		}
 
 		// Print record keys and values
-		fmt.Printf("[%d] %s: [%s, {", count, C.GoString(tag), timestamp.String())
-
+		fmt.Printf(
+			"[%d] %s: [%s, {",
+			count,
+			C.GoString(tag),
+			timestamp.String(),
+		)
 		for k, v := range record {
 			fmt.Printf("\"%s\": %v, ", k, v)
 		}
@@ -79,9 +103,9 @@ func FLBPluginExit() int {
 
 //export FLBPluginExitCtx
 func FLBPluginExitCtx(ctx unsafe.Pointer) int {
-	// Type assert context back into the original type for the Go variable
-	id := output.FLBPluginGetContext(ctx).(string)
-	log.Printf("[multiinstance] Exit called for id: %s", id)
+	// Type assert context back into the original type for the Go variable.
+	id := output.FLBPluginGetContext(ctx).(int)
+	log.Printf("[multiinstance] Exit called for id: %d", id)
 	return output.FLB_OK
 }
 
@@ -91,5 +115,4 @@ func FLBPluginUnregister(def unsafe.Pointer) {
 	output.FLBPluginUnregister(def)
 }
 
-func main() {
-}
+func main() {}
