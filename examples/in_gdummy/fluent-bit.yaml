@@ -9,5 +9,7 @@ pipeline:
       message: example
 
   outputs:
-    - name: stdout
+    - name: file
       match: "*"
+      path: /tmp
+      file: out.log
