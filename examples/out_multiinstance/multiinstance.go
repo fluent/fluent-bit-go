@@ -4,12 +4,18 @@ import (
 	"C"
 	"fmt"
 	"log"
+	"os"
 	"strconv"
 	"time"
 	"unsafe"
 
 	"github.com/fluent/fluent-bit-go/output"
 )
+
+type config struct {
+	id         int
+	outputFile string
+}
 
 //export FLBPluginRegister
 func FLBPluginRegister(def unsafe.Pointer) int {
@@ -20,6 +26,12 @@ func FLBPluginRegister(def unsafe.Pointer) int {
 			Name:     "id",
 			DefValue: "0",
 			Desc:     "Example configuration field.",
+		},
+		{
+			Type:     output.FLB_CONFIG_MAP_STR,
+			Name:     "output_file",
+			DefValue: "",
+			Desc:     "Path to write records to. When empty, records are written to stdout.",
 		},
 	}
 	return output.FLBPluginRegisterWithOptions(
@@ -38,8 +50,12 @@ func FLBPluginInit(plugin unsafe.Pointer) int {
 		return output.FLB_ERROR
 	}
 	log.Printf("[multiinstance] id = %d", id)
-	// Set the context to point to any Go variable
-	output.FLBPluginSetContext(plugin, id)
+	// Set up the context to point to custom config struct.
+	ctx := &config{
+		id:         id,
+		outputFile: output.FLBPluginConfigKey(plugin, "output_file"),
+	}
+	output.FLBPluginSetContext(plugin, ctx)
 	return output.FLB_OK
 }
 
@@ -51,9 +67,22 @@ func FLBPluginFlush(data unsafe.Pointer, length C.int, tag *C.char) int {
 
 //export FLBPluginFlushCtx
 func FLBPluginFlushCtx(ctx, data unsafe.Pointer, length C.int, tag *C.char) int {
-	// Type assert context back into the original type for the Go variable.
-	id := output.FLBPluginGetContext(ctx).(int)
-	log.Printf("[multiinstance] Flush called for id: %d", id)
+	cfg := output.FLBPluginGetContext(ctx).(*config)
+	log.Printf("[multiinstance] Flush called for id: %d", cfg.id)
+	log.Printf("[multiinstance] Flush called for output_file: %s", cfg.outputFile)
+
+	var w *os.File
+	if cfg.outputFile != "" {
+		f, err := os.OpenFile(cfg.outputFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "[multiinstance] failed to open output file: %v\n", err)
+			return output.FLB_ERROR
+		}
+		defer f.Close()
+		w = f
+	} else {
+		w = os.Stdout
+	}
 
 	// Create msgpack decoder.
 	dec := output.NewDecoder(data, int(length))
@@ -78,17 +107,18 @@ func FLBPluginFlushCtx(ctx, data unsafe.Pointer, length C.int, tag *C.char) int 
 			timestamp = time.Now()
 		}
 
-		// Print record keys and values
-		fmt.Printf(
+		// Print record keys and values.
+		fmt.Fprintf(
+			w,
 			"[%d] %s: [%s, {",
 			count,
 			C.GoString(tag),
 			timestamp.String(),
 		)
 		for k, v := range record {
-			fmt.Printf("\"%s\": %v, ", k, v)
+			fmt.Fprintf(w, "\"%s\": %s, ", k, v)
 		}
-		fmt.Printf("}\n")
+		fmt.Fprintf(w, "}\n")
 		count++
 	}
 
@@ -103,9 +133,9 @@ func FLBPluginExit() int {
 
 //export FLBPluginExitCtx
 func FLBPluginExitCtx(ctx unsafe.Pointer) int {
-	// Type assert context back into the original type for the Go variable.
-	id := output.FLBPluginGetContext(ctx).(int)
-	log.Printf("[multiinstance] Exit called for id: %d", id)
+	cfg := output.FLBPluginGetContext(ctx).(*config)
+	log.Printf("[multiinstance] Exit called for id: %d", cfg.id)
+	log.Printf("[multiinstance] Exit called for output_file: %s", cfg.outputFile)
 	return output.FLB_OK
 }
 

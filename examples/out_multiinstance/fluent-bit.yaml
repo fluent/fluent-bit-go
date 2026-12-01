@@ -17,7 +17,9 @@ pipeline:
     - name: multiinstance
       match: "cpu*"
       id: 1
+      output_file: /tmp/out.log
 
     - name: multiinstance
       match: "dummy*"
       id: 2
+      output_file: /tmp/out.log
