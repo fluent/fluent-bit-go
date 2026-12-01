@@ -13,3 +13,4 @@ pipeline:
     - name: gstdout
       match: "*"
       id: 1
+      output_file: /tmp/out.log
