@@ -1,0 +1,28 @@
+service:
+  daemon: false
+  flush: 1
+  log_level: info
+  http_server: true
+  http_port: 2020
+  health_check: true
+
+pipeline:
+  inputs:
+    - name: dummy
+      tag: dummy.local
+      dummy: '{"message":"hello from multiinstance"}'
+
+    - name: dummy
+      tag: cpu.local
+      dummy: '{"cpu_p":1.5,"user_p":0.25,"system_p":1.25}'
+
+  outputs:
+    - name: multiinstance
+      match: "cpu*"
+      id: 1
+      output_file: /tmp/out.log
+
+    - name: multiinstance
+      match: "dummy*"
+      id: 2
+      output_file: /tmp/out.log
