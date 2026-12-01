@@ -27,57 +27,116 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/fluent/fluent-bit-go/internal/plugin"
+	"github.com/fluent/fluent-bit-go/plugin"
 )
 
-// Define constants matching Fluent Bit core
-const (
-	FLB_ERROR = plugin.FLB_ERROR
-	FLB_OK    = plugin.FLB_OK
-	FLB_RETRY = plugin.FLB_RETRY
+// Deprecated: Use plugin.FLB_ERROR directly.
+const FLB_ERROR = plugin.FLB_ERROR
 
-	FLB_PROXY_OUTPUT_PLUGIN = plugin.FLB_PROXY_OUTPUT_PLUGIN
-	FLB_PROXY_GOLANG        = plugin.FLB_PROXY_GOLANG
-	FLB_OUTPUT_LOGS         = C.FLB_OUTPUT_LOGS
-	FLB_OUTPUT_METRICS      = C.FLB_OUTPUT_METRICS
-	FLB_OUTPUT_TRACES       = C.FLB_OUTPUT_TRACES
+// Deprecated: Use plugin.FLB_OK directly.
+const FLB_OK = plugin.FLB_OK
 
-	// Configuration map property types.
-	FLB_CONFIG_MAP_STR        = plugin.FLB_CONFIG_MAP_STR
-	FLB_CONFIG_MAP_STR_PREFIX = plugin.FLB_CONFIG_MAP_STR_PREFIX
-	FLB_CONFIG_MAP_INT        = plugin.FLB_CONFIG_MAP_INT
-	FLB_CONFIG_MAP_BOOL       = plugin.FLB_CONFIG_MAP_BOOL
-	FLB_CONFIG_MAP_DOUBLE     = plugin.FLB_CONFIG_MAP_DOUBLE
-	FLB_CONFIG_MAP_SIZE       = plugin.FLB_CONFIG_MAP_SIZE
-	FLB_CONFIG_MAP_TIME       = plugin.FLB_CONFIG_MAP_TIME
-	FLB_CONFIG_MAP_DEPRECATED = plugin.FLB_CONFIG_MAP_DEPRECATED
-	FLB_CONFIG_MAP_CLIST      = plugin.FLB_CONFIG_MAP_CLIST
-	FLB_CONFIG_MAP_CLIST_1    = plugin.FLB_CONFIG_MAP_CLIST_1
-	FLB_CONFIG_MAP_CLIST_2    = plugin.FLB_CONFIG_MAP_CLIST_2
-	FLB_CONFIG_MAP_CLIST_3    = plugin.FLB_CONFIG_MAP_CLIST_3
-	FLB_CONFIG_MAP_CLIST_4    = plugin.FLB_CONFIG_MAP_CLIST_4
-	FLB_CONFIG_MAP_SLIST      = plugin.FLB_CONFIG_MAP_SLIST
-	FLB_CONFIG_MAP_SLIST_1    = plugin.FLB_CONFIG_MAP_SLIST_1
-	FLB_CONFIG_MAP_SLIST_2    = plugin.FLB_CONFIG_MAP_SLIST_2
-	FLB_CONFIG_MAP_SLIST_3    = plugin.FLB_CONFIG_MAP_SLIST_3
-	FLB_CONFIG_MAP_SLIST_4    = plugin.FLB_CONFIG_MAP_SLIST_4
-	FLB_CONFIG_MAP_VARIANT    = plugin.FLB_CONFIG_MAP_VARIANT
+// Deprecated: Use plugin.FLB_RETRY directly.
+const FLB_RETRY = plugin.FLB_RETRY
 
-	// Configuration map property flags.
-	FLB_CONFIG_MAP_MULT        = plugin.FLB_CONFIG_MAP_MULT
-	FLB_CONFIG_MAP_DYNAMIC_ENV = plugin.FLB_CONFIG_MAP_DYNAMIC_ENV
-)
+// Deprecated: Use plugin.FLB_PROXY_OUTPUT_PLUGIN directly.
+const FLB_PROXY_OUTPUT_PLUGIN = plugin.FLB_PROXY_OUTPUT_PLUGIN
 
-// Local type to define a plugin definition
+// Deprecated: Use plugin.FLB_PROXY_GOLANG directly.
+const FLB_PROXY_GOLANG = plugin.FLB_PROXY_GOLANG
+
+// FLB_OUTPUT_LOGS indicates the plugin handles log records.
+const FLB_OUTPUT_LOGS = C.FLB_OUTPUT_LOGS
+
+// FLB_OUTPUT_METRICS indicates the plugin handles metric records.
+const FLB_OUTPUT_METRICS = C.FLB_OUTPUT_METRICS
+
+// FLB_OUTPUT_TRACES indicates the plugin handles trace records.
+const FLB_OUTPUT_TRACES = C.FLB_OUTPUT_TRACES
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_STR directly.
+const FLB_CONFIG_MAP_STR = plugin.FLB_CONFIG_MAP_STR
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_STR_PREFIX directly.
+const FLB_CONFIG_MAP_STR_PREFIX = plugin.FLB_CONFIG_MAP_STR_PREFIX
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_INT directly.
+const FLB_CONFIG_MAP_INT = plugin.FLB_CONFIG_MAP_INT
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_BOOL directly.
+const FLB_CONFIG_MAP_BOOL = plugin.FLB_CONFIG_MAP_BOOL
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_DOUBLE directly.
+const FLB_CONFIG_MAP_DOUBLE = plugin.FLB_CONFIG_MAP_DOUBLE
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_SIZE directly.
+const FLB_CONFIG_MAP_SIZE = plugin.FLB_CONFIG_MAP_SIZE
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_TIME directly.
+const FLB_CONFIG_MAP_TIME = plugin.FLB_CONFIG_MAP_TIME
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_DEPRECATED directly.
+const FLB_CONFIG_MAP_DEPRECATED = plugin.FLB_CONFIG_MAP_DEPRECATED
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_CLIST directly.
+const FLB_CONFIG_MAP_CLIST = plugin.FLB_CONFIG_MAP_CLIST
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_CLIST_1 directly.
+const FLB_CONFIG_MAP_CLIST_1 = plugin.FLB_CONFIG_MAP_CLIST_1
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_CLIST_2 directly.
+const FLB_CONFIG_MAP_CLIST_2 = plugin.FLB_CONFIG_MAP_CLIST_2
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_CLIST_3 directly.
+const FLB_CONFIG_MAP_CLIST_3 = plugin.FLB_CONFIG_MAP_CLIST_3
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_CLIST_4 directly.
+const FLB_CONFIG_MAP_CLIST_4 = plugin.FLB_CONFIG_MAP_CLIST_4
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_SLIST directly.
+const FLB_CONFIG_MAP_SLIST = plugin.FLB_CONFIG_MAP_SLIST
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_SLIST_1 directly.
+const FLB_CONFIG_MAP_SLIST_1 = plugin.FLB_CONFIG_MAP_SLIST_1
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_SLIST_2 directly.
+const FLB_CONFIG_MAP_SLIST_2 = plugin.FLB_CONFIG_MAP_SLIST_2
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_SLIST_3 directly.
+const FLB_CONFIG_MAP_SLIST_3 = plugin.FLB_CONFIG_MAP_SLIST_3
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_SLIST_4 directly.
+const FLB_CONFIG_MAP_SLIST_4 = plugin.FLB_CONFIG_MAP_SLIST_4
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_VARIANT directly.
+const FLB_CONFIG_MAP_VARIANT = plugin.FLB_CONFIG_MAP_VARIANT
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_MULT directly.
+const FLB_CONFIG_MAP_MULT = plugin.FLB_CONFIG_MAP_MULT
+
+// Deprecated: Use plugin.FLB_CONFIG_MAP_DYNAMIC_ENV directly.
+const FLB_CONFIG_MAP_DYNAMIC_ENV = plugin.FLB_CONFIG_MAP_DYNAMIC_ENV
+
+// Local type to define a plugin definition.
 type FLBPluginProxyDef C.struct_flb_plugin_proxy_def
 type FLBOutPlugin C.struct_flbgo_output_plugin
 
+// Deprecated: Use plugin.ConfigMap directly.
 type ConfigMap = plugin.ConfigMap
+
+// Deprecated: Use plugin.Option directly.
 type Option = plugin.Option
 
+// Deprecated: Use plugin.WithName directly.
 var WithName = plugin.WithName
+
+// Deprecated: Use plugin.WithDescription directly.
 var WithDescription = plugin.WithDescription
+
+// Deprecated: Use plugin.WithEventType directly.
 var WithEventType = plugin.WithEventType
+
+// Deprecated: Use plugin.WithConfigMap directly.
 var WithConfigMap = plugin.WithConfigMap
 
 // Deprecated: Use FLBPluginRegisterWithOptions instead.

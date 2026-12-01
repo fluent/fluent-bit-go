@@ -1,1 +1,1 @@
-../internal/plugin/flb_plugin.h
+../plugin/flb_plugin.h
