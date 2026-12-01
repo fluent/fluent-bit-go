@@ -2,6 +2,9 @@ service:
   daemon: false
   flush: 1
   log_level: info
+  http_server: true
+  http_port: 2020
+  health_check: true
 
 pipeline:
   inputs:
