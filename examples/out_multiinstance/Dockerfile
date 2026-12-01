@@ -1,22 +1,15 @@
-FROM golang:1.14 as gobuilder
+ARG PLUGIN=out_multiinstance
+ARG FLB_VERSION=latest
 
-WORKDIR /root
+FROM golang:1.26.6 AS build-stage
+ARG PLUGIN
+WORKDIR /plugin
+COPY . .
+RUN make -C examples/${PLUGIN} tidy
+RUN make -C examples/${PLUGIN} build
 
-ENV GOOS=linux\
-    GOARCH=amd64
-
-COPY / /root/
-
-RUN go mod edit -replace github.com/fluent/fluent-bit-go=github.com/fluent/fluent-bit-go@master
-RUN go mod download & make all
-
-FROM fluent/fluent-bit:1.4
-
-COPY --from=gobuilder /root/out_multiinstance.so /fluent-bit/bin/
-COPY --from=gobuilder /root/fluent-bit.conf /fluent-bit/etc/
-COPY --from=gobuilder /root/plugins.conf /fluent-bit/etc/
-
-EXPOSE 2020
-
-# CMD ["/fluent-bit/bin/fluent-bit", "--plugin", "/fluent-bit/bin/out_multiinstance.so", "--config", "/fluent-bit/etc/fluent-bit.conf"]
-CMD ["/fluent-bit/bin/fluent-bit", "--config", "/fluent-bit/etc/fluent-bit.conf"]
+FROM fluent/fluent-bit:${FLB_VERSION} AS run-stage
+ARG PLUGIN
+COPY --from=build-stage /plugin/examples/${PLUGIN}/${PLUGIN}.so /fluent-bit/bin/plugin.so
+COPY --from=build-stage /plugin/examples/${PLUGIN}/fluent-bit.yaml /fluent-bit/etc/fluent-bit.yaml
+CMD ["/fluent-bit/bin/fluent-bit", "-e", "/fluent-bit/bin/plugin.so", "-c", "/fluent-bit/etc/fluent-bit.yaml"]
