@@ -1,0 +1,39 @@
+name: Run Unit & E2E Tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.6'
+      - run: make unit
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: unit
+    strategy:
+      fail-fast: false
+      matrix:
+        fb_version:
+          - '4.0.12'
+          - '4.1.1'
+          - '4.2.8'
+          - '5.0.9'
+          - '5.1.5'
+          - '5.2.1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.6'
+      - name: Run e2e tests for FB ${{ matrix.fb_version }}
+        env:
+          FLB_VERSION: ${{ matrix.fb_version }}
+        run: make e2e
